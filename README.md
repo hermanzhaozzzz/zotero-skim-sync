@@ -2,7 +2,7 @@
 
 Keep native [Skim](https://skim-app.sourceforge.io/) notes with your papers on macOS. Save normally in Skim. The plugin registers the notes as a stored attachment under the same Zotero item. Zotero handles transfers using your [existing file sync](https://www.zotero.org/support/sync).
 
-[Download Skim Sync for macOS](https://github.com/hermanzhaozzzz/zotero-skim-sync/releases/latest/download/skim-sync.xpi) · [中文说明](#中文说明) · [Testing](TESTING.md) · [Release notes](CHANGELOG.md)
+[Download Skim Sync for macOS](https://github.com/hermanzhaozzzz/zotero-skim-sync/releases/latest/download/skim-sync.xpi) · [How it works](#how-notes-sync-between-macs) · [中文说明](#中文说明) · [Testing](TESTING.md) · [Release notes](CHANGELOG.md)
 
 ## Install on each Mac
 
@@ -15,17 +15,31 @@ Zotero checks for updates using its built-in plugin manager. To check manually, 
 
 macOS may ask if Zotero can control Skim. The plugin checks which documents are open to protect in-progress edits. If it cannot tell whether a document is open, it defers restoration. Review access under **System Settings → Privacy & Security → Automation**.
 
-## What changes
+## How notes sync between Macs
+
+Run Zotero on both Macs with automatic sync and file syncing enabled. Double-click a paper in Zotero as usual and save your notes in Skim.
+
+1. **Save in Skim.** When you first save an annotation in `paper.pdf`, Skim creates `paper.skim` beside it. Simply opening the PDF creates no notes attachment.
+2. **Skim Sync adds one attachment.** Saving a file beside the PDF does not register it with Zotero. Skim Sync detects the backup and adds a copy called **Skim Notes** under the same item. Later saves update that attachment.
+3. **Zotero transfers it.** Zotero schedules the transfer just as it does for a PDF, using your existing [file sync settings](https://www.zotero.org/support/sync) (Zotero Storage or WebDAV). There can be a delay between saving and uploading.
+4. **Skim Sync restores the notes on your other Mac.** Once the matching PDF and notes are both available locally, the plugin restores `paper.skim` and Skim’s native annotations without changing the PDF contents. If the PDF is already open in Skim, close it and let the plugin restore the notes before reopening it.
+
+### What does the sync icon mean?
+
+The circular arrow in the upper-right corner of Zotero spins during a regular library sync. Local checks and note restoration do not trigger it. An on-demand attachment download may also happen without the icon spinning.
+
+**The icon shows activity for the whole library.** When it stops, a particular note may still be waiting to upload or to appear on the other Mac. To confirm a transfer, open the paper in Skim on the receiving Mac and look for your latest annotation.
+
+## Supported files and local copies
 
 - The plugin discovers saved `.skim` backups, including existing ones in the personal library. It handles stored PDFs attached to regular items. Group libraries, linked files, standalone PDFs and embedded PDF comments are outside its scope.
-- The first saved backup creates a **Skim Notes** attachment. Later saves update the same attachment. Zotero still prioritizes PDFs when opening the parent item. Keep the plugin-managed attachment's filename intact.
-- A note file is paired by PDF attachment key and PDF content identifier. Changes are compared against the last common copy. The plugin restores the companion `.skim` file and Skim extended attributes, keeping PDF bytes intact.
+- The plugin matches each notes attachment to the PDF by its Zotero attachment key and file contents. It compares both copies with the last common version. Keep the plugin-managed attachment’s filename intact.
 - Local recovery copies and the last common version live in `skimsync/<PDF attachment key>/` in the Zotero profile. These files can contain private notes. History takes additional space and is retained until you remove it.
-- The plugin uses Zotero's file transfers, including its download API for missing note attachments. There is no separate account, network service or shutdown hook.
+- The plugin uses Zotero's download API for missing note attachments. There is no separate account, network service or shutdown hook.
 
 ## Limits
 
-Save your work in Skim. Text still in an editor cannot be sent. Quitting Zotero, losing connectivity or shutting down before a sync completes can delay delivery. If the PDF is open on the receiving Mac, the plugin defers changes until it is closed.
+Save your work in Skim. Text still in an editor cannot be sent. Quitting Zotero, losing connectivity or shutting down before a sync completes can delay delivery. If the plugin cannot confirm that the PDF is closed in Skim, it waits before restoring annotations.
 
 If both copies diverge, the PDF changes or several candidates match, the plugin keeps the ambiguous files intact. Review both copies and the local history before resolving a conflict. Zotero may also display its own file conflicts. Deleting a note file does not ask the plugin to delete the other copy.
 
@@ -51,9 +65,26 @@ Install `.scaffold/build/skim-sync.xpi`. See [TESTING.md](TESTING.md) for synthe
 
 插件通过 Zotero 自带的插件管理器检查更新。也可在「工具 → 插件 → 齿轮 → 检查更新」中手动检查所有已安装的插件。
 
-首次运行会发现个人文库中已有的笔记，给每个有笔记的 PDF 增加一个独立附件。后续保存复用同一附件。另一台收到更新后会恢复同名文件和 Skim 原生批注属性，保持 PDF 正文不变。
+### 笔记如何在两台 Mac 之间同步
 
-已在 Skim 1.7.20 和配套的 skimnotes 2.10.4 上验证。安装插件无需 Node.js、Python 或其他 Zotero 插件。只支持普通文献下由 Zotero 管理的 PDF。两台同时修改、PDF 被替换或匹配不唯一时，插件保留不同版本。Zotero 配置目录下的 `skimsync/<PDF 附件编号>/` 留有本机历史副本，含笔记内容。插件不拦截退出或关机，不能保证关闭电脑前云端已收到最新批注。
+两台 Mac 上都运行 Zotero，开启自动同步和个人文库文件同步后，照常双击文献打开 PDF，在 Skim 里保存批注即可。
+
+1. **在 Skim 保存。** 第一次给 `paper.pdf` 添加批注并保存时，Skim 会在旁边生成 `paper.skim`。只打开 PDF 阅读不会生成笔记附件。
+2. **插件添加一个附件。** 即使 `paper.skim` 已经在 Zotero 的 `storage` 目录里，Zotero 也不会自动把它登记为附件。Skim Sync 发现备份后，会在同一条文献下添加一个 **Skim Notes** 附件。后续保存会更新同一个附件。
+3. **Zotero 负责传输。** 笔记和 PDF 使用相同的[文件同步设置](https://www.zotero.org/support/sync)，通过 Zotero Storage 或 WebDAV 传输。从保存到开始上传可能有一段延迟。
+4. **在另一台 Mac 继续阅读。** 匹配的 PDF 和笔记附件都下载到本机后，插件会恢复 `paper.skim` 和 Skim 原生批注，保持 PDF 正文不变。如果这份 PDF 已在 Skim 中打开，插件会等你关闭它再恢复。恢复后重新打开即可看到批注。
+
+### 右上角的同步图标什么时候会转？
+
+Zotero 进行常规同步时，右上角的圆形箭头会旋转。插件在本机检查或恢复笔记时不会触发旋转。Zotero 按需下载单个附件时，图标也可能不转。
+
+**图标显示的是整个文库的同步活动。** 箭头停止旋转时，刚保存的批注可能还在等待上传或恢复。要确认最新批注已传过去，可以在另一台 Mac 上用 Skim 打开这份 PDF 查看。
+
+### 支持范围与注意事项
+
+插件也会发现个人文库中已有的 `.skim` 备份。请保留插件生成的笔记附件文件名。退出 Zotero 或关机前若同步尚未完成，传输可能延至下次启动。
+
+已在 Skim 1.7.20 和配套的 skimnotes 2.10.4 上验证。安装插件无需 Node.js、Python 或其他 Zotero 插件。只支持普通文献下由 Zotero 管理的 PDF。两台同时修改、PDF 被替换或匹配不唯一时，插件保留不同版本。Zotero 配置目录下的 `skimsync/<PDF 附件编号>/` 留有本机历史副本，含笔记内容。
 
 ## License and credits
 
