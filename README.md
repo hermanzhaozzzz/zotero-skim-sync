@@ -2,11 +2,11 @@
 
 Keep native [Skim](https://skim-app.sourceforge.io/) notes with your papers on macOS. Save normally in Skim. The plugin registers the notes as a stored attachment under the same Zotero item. Zotero handles transfers using your [existing file sync](https://www.zotero.org/support/sync).
 
-[中文说明](#中文说明) · [Testing](TESTING.md)
+[Download Skim Sync for macOS](https://github.com/hermanzhaozzzz/zotero-skim-sync/releases/latest/download/skim-sync.xpi) · [中文说明](#中文说明) · [Testing](TESTING.md) · [Release notes](CHANGELOG.md)
 
 ## Install on each Mac
 
-1. Use Zotero 10.0.11 or later in the 10.x series with personal library file syncing enabled. Install Skim in `/Applications/Skim.app`. Choose Skim as your PDF reader in Zotero.
+1. Use Zotero 10.0.11 or later in the 10.0.x series with personal library file syncing enabled. Install Skim in `/Applications/Skim.app`. Choose Skim as your PDF reader in Zotero.
 2. In Skim settings, open **General** and enable **Automatically save Skim notes backups**. The plugin checks this setting and shows instructions if needed. It leaves your preferences unchanged.
 3. In Zotero, open **Tools → Plugins**, choose **Install Plugin From File…** from the gear menu, and select `skim-sync.xpi`.
 4. Open a paper, add a note and save in Skim. When the other Mac receives the attachment, the plugin restores the notes to the matching PDF if safe.
@@ -29,7 +29,7 @@ If both copies diverge, the PDF changes or several candidates match, the plugin 
 
 ## Build
 
-Use Node.js 22.18 or later and npm.
+Development requires npm and Node.js (22.18+ on 22.x, 24.11+ on 24.x, or 26+). CI uses Node 24. Normal installation only needs the XPI, Zotero and Skim. The tested Skim version is 1.7.20 with the bundled skimnotes 2.10.4. Compatibility with older Skim versions has not been established.
 
 ```sh
 npm ci
@@ -40,16 +40,16 @@ Install `.scaffold/build/skim-sync.xpi`. See [TESTING.md](TESTING.md) for synthe
 
 ## 中文说明
 
-每台 Mac 安装一次。Zotero 负责文献和附件同步，Skim 负责阅读和批注。
+[下载 macOS 安装包](https://github.com/hermanzhaozzzz/zotero-skim-sync/releases/latest/download/skim-sync.xpi)，每台 Mac 安装一次。Zotero 负责文献和附件同步，Skim 负责阅读和批注。
 
-1. 使用 Zotero 10.0.11 及以上的 10.x 版本，开启个人文库文件同步。将 Skim 安装到 `/Applications/Skim.app`，在 Zotero 中选它作为 PDF 阅读器。
+1. 使用 Zotero 10.0.11 及以上的 10.0.x 版本，开启个人文库文件同步。将 Skim 安装到 `/Applications/Skim.app`，在 Zotero 中选它作为 PDF 阅读器。
 2. 在 Skim「设置 → 一般」勾选「自动保存 Skim 笔记的备份」。插件会在未开启时提示，不会改动设置。
 3. 在 Zotero「工具 → 插件」的齿轮菜单里选择从文件安装，选中 `skim-sync.xpi`。以后照常双击文献，在 Skim 里批注、保存。
 4. 若 macOS 询问是否允许 Zotero 控制 Skim，这项权限用于确认目标 PDF 是否正在编辑。无法确认文档已关闭时，插件会暂缓回写。可在「系统设置 → 隐私与安全性 → 自动化」查看权限。
 
 首次运行会发现个人文库中已有的笔记，给每个有笔记的 PDF 增加一个独立附件。后续保存复用同一附件。另一台收到更新后会恢复同名文件和 Skim 原生批注属性，保持 PDF 正文不变。
 
-只支持普通文献下由 Zotero 管理的 PDF。两台同时修改、PDF 被替换或匹配不唯一时，插件保留不同版本。Zotero 配置目录下的 `skimsync/<PDF 附件编号>/` 留有本机历史副本，含笔记内容。插件不拦截退出或关机，不能保证关闭电脑前云端已收到最新批注。
+已在 Skim 1.7.20 和配套的 skimnotes 2.10.4 上验证。安装插件无需 Node.js、Python 或其他 Zotero 插件。只支持普通文献下由 Zotero 管理的 PDF。两台同时修改、PDF 被替换或匹配不唯一时，插件保留不同版本。Zotero 配置目录下的 `skimsync/<PDF 附件编号>/` 留有本机历史副本，含笔记内容。插件不拦截退出或关机，不能保证关闭电脑前云端已收到最新批注。
 
 ## License and credits
 
