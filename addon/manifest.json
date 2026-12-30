@@ -5,6 +5,10 @@
   "description": "__description__",
   "homepage_url": "__homepage__",
   "author": "__author__",
+  "icons": {
+    "32": "content/icons/skim-sync-32.png",
+    "128": "content/icons/skim-sync-128.png"
+  },
   "applications": {
     "zotero": {
       "id": "__addonID__",

@@ -1,4 +1,4 @@
-# Skim Sync
+# <img src="addon/content/icons/skim-sync-128.png" width="48" height="48" alt=""> Skim Sync
 
 Keep native [Skim](https://skim-app.sourceforge.io/) notes with your papers on macOS. Save normally in Skim. The plugin registers the notes as a stored attachment under the same Zotero item. Zotero handles transfers using your [existing file sync](https://www.zotero.org/support/sync).
 
@@ -54,3 +54,5 @@ Install `.scaffold/build/skim-sync.xpi`. See [TESTING.md](TESTING.md) for synthe
 ## License and credits
 
 [AGPL-3.0-or-later](LICENSE). Build configuration, manifest and bootstrap adapted from [windingwind/zotero-plugin-template](https://github.com/windingwind/zotero-plugin-template/tree/b21f5b1b53387dff4ec6c3ec84c5f3740ffd453f), which follows Zotero's [Make It Red](https://github.com/zotero/make-it-red) example. Skim Sync uses the installed Skim application's `skimnotes` utility. Skim and Zotero are separate projects.
+
+The Skim Sync icon adapts the original Skim icon by Kim Does. See the [Skim copyright and license notice](addon/Skim-LICENSE.txt) included in the plugin.
