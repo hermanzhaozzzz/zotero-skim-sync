@@ -13,7 +13,9 @@ let observer: string | undefined;
 let job: Promise<void> | null = null;
 let discover = true;
 let lastScan = 0;
-let lastSetup = 0;
+const setupRetryDelays = [3_000, 9_000];
+let nextSetup = 0;
+let setupRetries = 0;
 const status = {
   ready: false,
   fixture: !!__fixture__,
@@ -50,9 +52,18 @@ function notify(event: string, type: string, ids: number[]) {
 
 async function setup() {
   if (!Zotero.isMac) return;
-  lastSetup = Date.now();
   status.backup = await backupEnabled();
-  if (!stopped && !__fixture__) {
+  if (stopped) return;
+
+  // Let the existing scan loop retry inconclusive reads. While the setting
+  // is unknown the scan below must not touch any notes.
+  if (status.backup === null && setupRetries < setupRetryDelays.length) {
+    nextSetup = Date.now() + setupRetryDelays[setupRetries++];
+    return;
+  }
+  if (status.backup !== null) setupRetries = 0;
+  nextSetup = Date.now() + 60_000;
+  if (!__fixture__) {
     promptSetup(status.backup, zh, (message) =>
       Services.prompt.alert(Zotero.getMainWindow(), "Skim Sync", message),
     );
@@ -155,7 +166,7 @@ async function processPDF(item: any) {
 
 async function scan() {
   if (stopped || !Zotero.isMac || Zotero.Sync.Runner.syncInProgress) return;
-  if (Date.now() - lastSetup > 60000) await setup();
+  if (Date.now() >= nextSetup) await setup();
   if (
     !status.backup ||
     stopped ||

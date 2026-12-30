@@ -136,3 +136,113 @@ test("distinguish missing backup preference from unavailable Skim", async () => 
     assert.equal(await backupEnabled(), expected);
   }
 });
+
+test("startup retries unknown settings before prompting and resumes after recovery", async (t) => {
+  t.mock.timers.enable({ apis: ["Date", "setTimeout"], now: 1_000_000 });
+  const messages: string[] = [];
+  let checks = 0;
+  const replies: Reply[] = [
+    { code: 1 }, // First tool check fails.
+    {},
+    { code: 1, err: "permission denied" }, // First retry cannot read defaults.
+    {},
+    { out: "1\n" }, // The second retry succeeds.
+    { code: 1 },
+    { code: 1 },
+    { code: 1 }, // Later, a persistent failure.
+    { code: 1 }, // Still unavailable one minute later.
+    {},
+    { out: "1\n" },
+    { code: 1 }, // Stop while another retry is pending.
+  ];
+  const calls = simulate(...replies);
+  const host = {
+    isMac: true,
+    locale: "en-US",
+    initializationPromise: Promise.resolve(),
+    startupSyncPromise: Promise.resolve(),
+    getMainWindow: () => ({}),
+    Notifier: {
+      registerObserver: () => "test",
+      unregisterObserver() {},
+    },
+    Libraries: {
+      userLibraryID: 1,
+      get: () => ({ waitForDataLoad: async () => {} }),
+    },
+    Items: { getAll: async () => [] },
+    Sync: {
+      Runner: { syncInProgress: false },
+      Storage: {
+        Local: {
+          getEnabledForLibrary: () => {
+            checks++;
+            return true;
+          },
+        },
+      },
+    },
+  };
+  Object.assign(globalThis, {
+    __fixture__: null,
+    Zotero: host,
+    Services: {
+      prompt: {
+        alert: (_window: unknown, _title: string, message: string) =>
+          messages.push(message),
+      },
+    },
+  });
+  await import("../src/index.ts");
+  const plugin = Zotero.SkimSync;
+  t.after(async () => {
+    await plugin.stop();
+    for (const key of ["__fixture__", "Zotero", "Services", "ChromeUtils"]) {
+      Reflect.deleteProperty(globalThis, key);
+    }
+  });
+  const advance = async (seconds: number) => {
+    for (let i = 0; i < seconds; i += 3) {
+      t.mock.timers.tick(3000);
+      await new Promise<void>((resolve) => setImmediate(resolve));
+    }
+    assert.equal(plugin.status.error, "");
+  };
+  await plugin.start();
+  await new Promise<void>((resolve) => setImmediate(resolve));
+  assert.equal(calls.length, 1);
+  assert.deepEqual(messages, []);
+  await advance(3);
+  assert.equal(calls.length, 3);
+  await advance(6);
+  assert.equal(calls.length, 3);
+  assert.equal(checks, 0);
+  assert.deepEqual(messages, []);
+  await advance(3);
+  assert.equal(plugin.status.backup, true);
+  assert.equal(checks, 1);
+  assert.deepEqual(messages, []);
+  await advance(60);
+  assert.equal(plugin.status.backup, null);
+  const paused = checks;
+  await advance(9);
+  assert.deepEqual(messages, []);
+  await advance(3);
+  assert.equal(messages.length, 1);
+  assert.match(messages[0], /Could not verify/);
+  await advance(60);
+  assert.equal(messages.length, 1);
+  assert.equal(checks, paused);
+  await advance(60);
+  assert.equal(plugin.status.backup, true);
+  assert.ok(checks > paused);
+  assert.equal(messages.length, 1);
+  await advance(60);
+  assert.equal(plugin.status.backup, null);
+  assert.equal(calls.length, replies.length);
+  await plugin.stop();
+  await advance(60);
+  assert.equal(plugin.status.ready, false);
+  assert.equal(calls.length, replies.length);
+  assert.equal(messages.length, 1);
+});

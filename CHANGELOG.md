@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.1.2](https://github.com/hermanzhaozzzz/zotero-skim-sync/releases/tag/v0.1.2) · 2026-12-30
+
+Skim Sync now retries an unreadable Skim backup setting before showing a warning. A successful retry stays silent. If backups are off, the setup instructions still appear immediately.
+
+- When the setting is unknown, the plugin pauses note processing. It normally retries after about 3 and 12 seconds, using its existing scan loop.
+- If all three checks fail, it shows one message for that session and continues checking about once a minute. Processing resumes automatically when backups are confirmed.
+- Zotero handles updates through **Tools → Plugins**. Existing installations can use **⚙ → Check for Updates**. New users can [download skim-sync.xpi](https://github.com/hermanzhaozzzz/zotero-skim-sync/releases/download/v0.1.2/skim-sync.xpi).
+
+Requires macOS, Zotero 10.0.11 or later in the 10.0.x series with personal library file sync enabled, and Skim in `/Applications/Skim.app` with the bundled `skimnotes`. Tested with Skim 1.7.20. No additional plugins or runtime dependencies are required.
+
+### 中文说明
+
+修复了启动时偶尔读不到 Skim 设置就弹窗的问题。插件会先重试两次，期间暂停处理笔记。连续三次读不到才提示，随后继续检查，确认开启后自动恢复。若已确认备份关闭，仍会立即提示。
+
+已安装用户可在 Zotero「工具 → 插件 → 齿轮 → 检查更新」中升级。系统要求和笔记同步方式不变。详见[中文安装说明](https://github.com/hermanzhaozzzz/zotero-skim-sync#中文说明)。
+
 ## [0.1.1](https://github.com/hermanzhaozzzz/zotero-skim-sync/releases/tag/v0.1.1) · 2026-12-30
 
 <img src="https://raw.githubusercontent.com/hermanzhaozzzz/zotero-skim-sync/v0.1.1/addon/content/icons/skim-sync-128.png" width="64" height="64" alt="Skim Sync">

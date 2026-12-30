@@ -8,24 +8,24 @@ export function setupMessage(
     const reason =
       enabled === false
         ? "Skim 尚未开启笔记备份。"
-        : "无法确认 Skim 的笔记备份设置。请检查 /Applications/Skim.app，或将 Skim 安装到该位置。";
+        : "多次检查后仍无法确认 Skim 的笔记备份设置。请检查 /Applications/Skim.app 是否可用。";
     return [
       reason,
       "打开 Skim → 设置…（旧版为“偏好设置…”或“选项…”）→ 一般，勾选“自动保存 Skim 笔记的备份”。",
-      "开启后，在 Skim 中照常保存，Skim Sync 会自动检测 .skim 文件。",
-      "Skim Sync 不会代你修改设置。关闭此提示不会执行其他操作。",
+      "Skim Sync 会继续检查。确认备份已开启后，将自动同步已保存的 .skim 文件。",
+      "插件不会修改 Skim 设置。",
     ].join("\n\n");
   }
 
   const reason =
     enabled === false
       ? "Skim notes backups are turned off."
-      : "Could not verify the Skim backup setting. Check /Applications/Skim.app or install Skim there.";
+      : "Could not verify the Skim backup setting after several attempts. Check that /Applications/Skim.app is available.";
   return [
     reason,
     "Open Skim → Settings… (Preferences… in older versions) → General and select “Automatically save Skim notes backups”.",
-    "Save as usual in Skim. Skim Sync will automatically detect the .skim file.",
-    "Skim Sync leaves your settings unchanged. Dismissing this message takes no further action.",
+    "Skim Sync will keep checking and automatically sync saved .skim files once it confirms backups are enabled.",
+    "Skim Sync leaves your settings unchanged.",
   ].join("\n\n");
 }
 

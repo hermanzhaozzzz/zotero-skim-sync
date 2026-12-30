@@ -23,7 +23,9 @@ for (const zh of [true, false]) {
         match(text, /\/Applications\/Skim\.app/);
         match(
           text,
-          zh ? /无法确认.*检查.*安装/ : /Could not verify.*Check.*install/,
+          zh
+            ? /多次检查.*无法确认.*检查/
+            : /Could not verify.*several attempts.*Check/,
         );
         doesNotMatch(text, /尚未开启|turned off/);
       } else {
@@ -35,15 +37,15 @@ for (const zh of [true, false]) {
           text,
           /Skim → 设置….*偏好设置….*→ 一般.*自动保存 Skim 笔记的备份/,
         );
-        match(text, /照常保存.*自动检测 \.skim/);
-        match(text, /不会代你修改设置.*关闭此提示/);
+        match(text, /继续检查.*自动同步.*\.skim/);
+        match(text, /不会修改 Skim 设置/);
       } else {
         match(
           text,
           /Skim → Settings….*Preferences….*→ General.*Automatically save Skim notes backups/,
         );
-        match(text, /Save as usual.*automatically detect the \.skim/);
-        match(text, /settings unchanged.*Dismissing/);
+        match(text, /keep checking.*automatically sync saved \.skim/);
+        match(text, /settings unchanged/);
       }
     });
   }

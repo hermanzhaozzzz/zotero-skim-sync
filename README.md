@@ -7,9 +7,11 @@ Keep native [Skim](https://skim-app.sourceforge.io/) notes with your papers on m
 ## Install on each Mac
 
 1. Use Zotero 10.0.11 or later in the 10.0.x series with personal library file syncing enabled. Install Skim in `/Applications/Skim.app`. Choose Skim as your PDF reader in Zotero.
-2. In Skim settings, open **General** and enable **Automatically save Skim notes backups**. The plugin checks this setting and shows instructions if needed. It leaves your preferences unchanged.
+2. In Skim settings, open **General** and enable **Automatically save Skim notes backups**. The plugin checks this setting without changing it. If a read fails, it pauses note processing and retries twice before showing a warning. It resumes automatically once backups are confirmed.
 3. In Zotero, open **Tools → Plugins**, choose **Install Plugin From File…** from the gear menu, and select `skim-sync.xpi`.
 4. Open a paper, add a note and save in Skim. When the other Mac receives the attachment, the plugin restores the notes to the matching PDF if safe.
+
+Zotero checks for updates using its built-in plugin manager. To check manually, choose **Tools → Plugins → ⚙ → Check for Updates**. This checks all installed plugins.
 
 macOS may ask if Zotero can control Skim. The plugin checks which documents are open to protect in-progress edits. If it cannot tell whether a document is open, it defers restoration. Review access under **System Settings → Privacy & Security → Automation**.
 
@@ -43,9 +45,11 @@ Install `.scaffold/build/skim-sync.xpi`. See [TESTING.md](TESTING.md) for synthe
 [下载 macOS 安装包](https://github.com/hermanzhaozzzz/zotero-skim-sync/releases/latest/download/skim-sync.xpi)，每台 Mac 安装一次。Zotero 负责文献和附件同步，Skim 负责阅读和批注。
 
 1. 使用 Zotero 10.0.11 及以上的 10.0.x 版本，开启个人文库文件同步。将 Skim 安装到 `/Applications/Skim.app`，在 Zotero 中选它作为 PDF 阅读器。
-2. 在 Skim「设置 → 一般」勾选「自动保存 Skim 笔记的备份」。插件会在未开启时提示，不会改动设置。
+2. 在 Skim「设置 → 一般」勾选「自动保存 Skim 笔记的备份」。插件确认未开启时会提示。暂时读不到设置时会暂停处理笔记，重试两次仍无法确认才提示。插件会继续检查，确认已开启后自动恢复，不会改动设置。
 3. 在 Zotero「工具 → 插件」的齿轮菜单里选择从文件安装，选中 `skim-sync.xpi`。以后照常双击文献，在 Skim 里批注、保存。
 4. 若 macOS 询问是否允许 Zotero 控制 Skim，这项权限用于确认目标 PDF 是否正在编辑。无法确认文档已关闭时，插件会暂缓回写。可在「系统设置 → 隐私与安全性 → 自动化」查看权限。
+
+插件通过 Zotero 自带的插件管理器检查更新。也可在「工具 → 插件 → 齿轮 → 检查更新」中手动检查所有已安装的插件。
 
 首次运行会发现个人文库中已有的笔记，给每个有笔记的 PDF 增加一个独立附件。后续保存复用同一附件。另一台收到更新后会恢复同名文件和 Skim 原生批注属性，保持 PDF 正文不变。
 
