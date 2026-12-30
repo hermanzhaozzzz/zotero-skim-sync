@@ -1,0 +1,38 @@
+{
+  "name": "zotero-skim-sync",
+  "type": "module",
+  "version": "0.1.0",
+  "description": "Sync native Skim notes as stored attachments with Zotero on macOS.",
+  "config": {
+    "addonName": "Skim Sync",
+    "addonID": "skim-sync@hermanzhaozzzz.github.io",
+    "addonRef": "skimsync",
+    "addonInstance": "SkimSync",
+    "prefsPrefix": "extensions.zotero.skimsync"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/hermanzhaozzzz/zotero-skim-sync.git"
+  },
+  "author": "hermanzhaozzzz",
+  "bugs": {
+    "url": "https://github.com/hermanzhaozzzz/zotero-skim-sync/issues"
+  },
+  "homepage": "https://github.com/hermanzhaozzzz/zotero-skim-sync",
+  "license": "AGPL-3.0-or-later",
+  "scripts": {
+    "start": "zotero-plugin serve",
+    "build": "tsc --noEmit && zotero-plugin build",
+    "test": "node --experimental-strip-types --test test/*.test.ts",
+    "check": "npm test && npm run build"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "prettier": "^3.10.3",
+    "typescript": "~5.9.3",
+    "zotero-plugin-scaffold": "^0.9.4"
+  },
+  "engines": {
+    "node": ">=22.18.0"
+  }
+}
